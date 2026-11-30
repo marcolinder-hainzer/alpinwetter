@@ -14,8 +14,8 @@ GitHub ist auf Englisch – die Knopf-Namen stehen deshalb unten in „Anführun
 - **Computer:** Doppelklick auf `alpinwetter.zip` (Windows: Rechtsklick → „Alle extrahieren“).
 - **iPhone:** in der Dateien-App auf die ZIP tippen. **Android:** in „Dateien“/„Eigene Dateien“ → Entpacken.
 
-Im Ordner `alpinwetter` liegen diese 8 Dateien:
-`index.html`, `manifest.webmanifest`, `sw.js`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`, `README.md`
+Im Ordner `alpinwetter` liegen diese 10 Dateien:
+`index.html`, `manifest.webmanifest`, `sw.js`, `leaflet.js`, `leaflet.css`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`, `README.md`
 
 ### Schritt 2 – GitHub-Konto anlegen (falls noch keins vorhanden)
 1. <https://github.com/signup> öffnen, E-Mail, Passwort und **Benutzernamen** wählen.
@@ -35,10 +35,10 @@ Im Ordner `alpinwetter` liegen diese 8 Dateien:
 ### Schritt 4 – Dateien hochladen
 1. Auf der neuen, leeren Projektseite auf den Link **„uploading an existing file“** klicken.
    *(Alternativ: „Add file“ → „Upload files“.)*
-2. **Alle 8 Dateien** aus dem Ordner `alpinwetter` markieren (Strg+A bzw. Cmd+A) und in das Feld ziehen
-   – oder auf **„choose your files“** klicken und alle 8 Dateien auswählen.
+2. **Alle 10 Dateien** aus dem Ordner `alpinwetter` markieren (Strg+A bzw. Cmd+A) und in das Feld ziehen
+   – oder auf **„choose your files“** klicken und alle 10 Dateien auswählen.
    ⚠️ Die Dateien selbst hochladen, **nicht** den Ordner `alpinwetter` – `index.html` muss ganz oben im Projekt liegen.
-3. Warten, bis alle 8 Dateien in der Liste stehen, dann unten auf **„Commit changes“** klicken.
+3. Warten, bis alle 10 Dateien in der Liste stehen, dann unten auf **„Commit changes“** klicken.
 
 ### Schritt 5 – Als Webseite einschalten (GitHub Pages)
 1. Im Projekt oben auf **„Settings“** (Zahnrad).
@@ -66,6 +66,20 @@ Im Ordner `alpinwetter` liegen diese 8 Dateien:
 ✅ **Fertig!** Nach dem ersten Start funktioniert die App auch ohne Netz und zeigt dann die zuletzt geladenen Daten.
 
 ---
+
+## Neu in Version 8
+
+- **Neuer Bereich „Sonne“ (Sonne & Schatten)** mit Karte (Topo, Karte, Luftbild für Österreich):
+  - Auf die Karte tippen setzt einen Punkt. Die App berechnet aus einem Geländemodell den **Bergschatten** und den
+    Horizont rundum (bis ca. 25 km) und zeigt, **wann die Sonne den Punkt wirklich erreicht** – z. B. „erste Sonne 10:46“.
+  - **Schattenkarte:** Mit dem Uhrzeit-Regler siehst du, wo zu welcher Zeit Bergschatten liegt
+    (orange Linie = Richtung zur Sonne, gestrichelt = Schattenwurf).
+  - **Sonnenstunden-Karte:** färbt die ganze Umgebung nach Stunden direkter Sonne am gewählten Tag.
+  - **Horizont & Sonnenbahn**, **Sonneneinstrahlung** (bei klarem Himmel, am Hang und laut Wettervorhersage),
+    Schattenlänge, Datum frei wählbar (z. B. 21. Dezember / 21. Juni).
+  - **Punkte merken** und vergleichen (Sonnenstunden je Punkt).
+  - Gebäude und Bäume sind im Geländemodell nicht enthalten.
+- Die Karte lädt erst, wenn du den Bereich öffnest; zusätzliche Dateien: `leaflet.js`, `leaflet.css`.
 
 ## Neu in Version 7
 

@@ -10,6 +10,8 @@ Der Nutzer ist kein Entwickler: auf Deutsch, einfach und Schritt für Schritt er
 - `sw.js` – Service Worker: App-Seite „Netz zuerst“ (3,5 s Zeitlimit, sonst Cache), Icons/Manifest stale-while-revalidate,
   alle Downloads mit `cache: 'reload'`/`'no-cache'` am Browser-Cache vorbei (GitHub Pages: max-age=600 → sonst landete
   nach Updates die alte Version im Cache). API-Aufrufe gehen direkt ans Netz. Antwortet auf `postMessage('version')` mit `{ cache }`.
+- `leaflet.js`, `leaflet.css` – Leaflet 1.9.4 (BSD-2, Lizenztext oben in `leaflet.js`) nur für den Tab „Sonne“,
+  wird erst beim Öffnen des Tabs geladen (`loadLeaflet`), steht im SW-`SHELL`
 - `manifest.webmanifest` – PWA-Manifest (relative Pfade, `start_url`/`scope` = `./`, `shortcuts` = Schnellzugriffe per Deep-Link)
 - `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`
 - `README.md` – Installationsanleitung für den Nutzer (Deutsch)
@@ -21,7 +23,8 @@ Der Nutzer ist kein Entwickler: auf Deutsch, einfach und Schritt für Schritt er
 - **Cache:** Antworten im `localStorage` (`aw_cache_v1`, max. 8 Einträge, TTL 10 Min.); bei Fehlern werden die
   gespeicherten Daten mit Hinweis angezeigt.
 - **Zustand / localStorage:** `aw_locations`, `aw_selected`, `aw_temp`, `aw_tab`, `aw_theme`, `aw_skimode`, `aw_snowtype`, `aw_ridedur`, `aw_st_v1`, `aw_gsmeta_v1`, `aw_prefs`,
-  `aw_bgimg` (eigenes Hintergrundfoto, JPEG-Data-URL, max. 1280 px), `aw_kp_v1` (Kp-Vorhersage), `aw_aq_v1` (Staub).
+  `aw_bgimg` (eigenes Hintergrundfoto, JPEG-Data-URL, max. 1280 px), `aw_kp_v1` (Kp-Vorhersage), `aw_aq_v1` (Staub),
+  `aw_sunspot` (aktiver Punkt im Tab Sonne, null = Wetter-Ort), `aw_spots` (gemerkte Punkte), `aw_maplayer`, `aw_mapoverlay`.
 - **Einstellungen** (`prefs`, `PREF_DEFAULTS`, Sheet `INFO.settings`, Zahnrad oben rechts): Tabs ein/aus (`prefs.tabs`, `TABS = visibleTabs()`,
   Wetter immer an), Start-Tab, Wind-Einheit (`fW()`/`windVal()`/`windU()` – intern immer km/h), gefühlte Temp. in Listen (`prefs.feels`),
   Rad: Tempo (`bikeSpeed` = Fahrtwind), Kälteempfinden (`coldFeel` ±3 °C auf Ampel/Bekleidung), Windtoleranz (`windTol` × Grenzen),
@@ -42,6 +45,17 @@ Der Nutzer ist kein Entwickler: auf Deutsch, einfach und Schritt für Schritt er
   **Himmelsfarben** (`skyColors`, `colorsCard`): Abend-/Morgenrot (`glow`), Alpenglühen, Venusgürtel, Regenbogen (Schauer + Sonne 3–42°),
   Halo (hohe Wolken ohne tiefe/mittlere), Saharastaub über Open-Meteo Air Quality (`air-quality-api.open-meteo.com`, `dust`,
   `aerosol_optical_depth`, `loadAq`, TTL 60 Min.), saisonal leuchtende Nachtwolken & Zodiakallicht.
+- **Tab Sonne & Schatten** (`renderSun`, Schlüssel `sonne`, Akzent orange): Leaflet-Karte bleibt als Element `mapEl` erhalten und wird
+  nach jedem `render()` per `sunAfterRender()` in `#mapSlot` eingehängt (`data-nogesture` → keine App-Gesten auf der Karte,
+  `aw-nozoom` → kein CSS-zoom, sonst stimmen Leaflet-Koordinaten nicht; `isolate` hält Leaflet-z-Indizes unter Kopf-/Tab-Leiste).
+  Kartenebenen `MAP_LAYERS` (OpenTopoMap, OSM, basemap.at-Orthofoto nur AT). Gelände: AWS Terrain Tiles
+  `s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png` (CORS *, Höhe = R·256+G+B/256−32768, `demTile` mit 1 Wiederholung),
+  Mosaike 3×3 nah z12 / fern z10 (`demMosaic`), Horizont je 1° mit Erdkrümmung/Refraktion (`horizonAt`, auch Hangneigung, Sky-View-Factor),
+  Tag `sunDayCalc` (2-Min.-Schritte, Sonne sichtbar, klarer Himmel nach Meinel), Wetter `spotForecast`/`weatherDay`
+  (Open-Meteo direct/diffuse_radiation, „preceding hour mean“). Schattenkarte: Schattenhöhen-Ausbreitung `shadowField`/`shadowPair`
+  (fern → Randwerte für nah), Canvas-Ebenen `CanvasOverlay` (ImageOverlay mit Canvas, kein PNG-Umweg), Sonnenstunden `computeHours`
+  (15-Min.-Schritte, gestückelt). Uhrzeit-Regler `#sunTime` (input = nur Karte, change = alles), Datum `#sunDate`.
+  Info-Sheet `sunspot`. Gebäude/Bäume sind nicht im Modell – so auch in der App gesagt.
 - **Tabs:** `renderWeather()`, `renderBike()` (Ampel: `rateBike`, Bekleidung: `clothing`, Fahrt-Windchill: `rideChill`),
   `renderSki()` (Planer: `skiDayStats`/`skiScore`, Schneeart: `detectSnow`, Wachs: `waxAdvice`, Farben: `WAX`).
 - **Orte:** Bottom-Sheet (`renderSheet`), Dialog zum Speichern/Bearbeiten (`openDlg`), Geolocation (`setGpsLoc`).
@@ -79,7 +93,7 @@ Der Nutzer ist kein Entwickler: auf Deutsch, einfach und Schritt für Schritt er
   Wind m/s → ×3,6). Beide CORS `*`. `loadStations` (Umkreis 30 km, Cache `aw_st_v1`, Metadaten `aw_gsmeta_v1`),
   Auswahl je Ort `loc.stMain` / `loc.stSki` (null = automatisch, `pickStation`), Karte `stationCard`.
 - **Info-Sheets:** `INFO`-Objekt (now, hour, day, precip, uv, wind, humidity, sun, clouds, bike, clothing, wax, waxchart,
-  snow, fzl, stations, station, shortcuts, settings, look, skylight, moon, stars, skyevents, aurora, skycolors); Auslöser `data-info="…"` (+ `data-t`, `data-d`, `data-sid`, `data-mode`, `data-slot`).
+  snow, fzl, stations, station, shortcuts, settings, look, skylight, moon, stars, skyevents, aurora, skycolors, sunspot); Auslöser `data-info="…"` (+ `data-t`, `data-d`, `data-sid`, `data-mode`, `data-slot`).
   Zurück-Geste schließt Sheets (`navPush`/`navPop`/`popstate`).
 - **Deep-Links** (Manifest-Shortcuts, Lesezeichen): `?tab=…&info=…&loc=<id>&lat=…&lon=…&name=…&elev=…&d=…&t=…` → `applyDeepLink()`.
 - **Widgets:** Echte Android-Homescreen-Widgets gehen nur mit nativer Zusatz-App (APK). Der Nutzer hat das Akzeptieren der

@@ -5,7 +5,7 @@
    Updates: Die App-Seite wird „Netz zuerst“ geladen (mit kurzem Zeitlimit, sonst aus dem Cache),
    und alle Downloads umgehen den Browser-Zwischenspeicher. So landet nach einem Update nie
    versehentlich eine alte Version im Cache (GitHub Pages erlaubt sonst 10 Min. Zwischenspeichern). */
-const CACHE = 'alpinwetter-v7';
+const CACHE = 'alpinwetter-v8';
 const SHELL = [
   './',
   './index.html',
@@ -13,7 +13,9 @@ const SHELL = [
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png',
-  './apple-touch-icon.png'
+  './apple-touch-icon.png',
+  './leaflet.js',            // Karte im Bereich „Sonne & Schatten“
+  './leaflet.css'
 ];
 const NAV_TIMEOUT = 3500;   // ms – danach gespeicherte Version zeigen (Funkloch)
 
