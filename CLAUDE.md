@@ -17,10 +17,19 @@ Der Nutzer ist kein Entwickler: auf Deutsch, einfach und Schritt für Schritt er
 - `README.md` – Installationsanleitung für den Nutzer (Deutsch)
 
 ## Aufbau von index.html (ein IIFE im letzten `<script>`)
-- **Daten:** Open-Meteo Forecast (`api.open-meteo.com/v1/forecast`, `past_days=2`, `forecast_days=7`, `timezone=auto`)
+- **Daten:** Open-Meteo Forecast (`api.open-meteo.com/v1/forecast`, `past_days=2`, `forecast_days=FC_DAYS`=10, `timezone=auto`)
   und Geocoding (`geocoding-api.open-meteo.com/v1/search`), kein API-Key.
-  Bei HTTP 400 wird ohne die Zusatzvariablen (`HOURLY_EXTRA`) erneut geladen.
-- **Cache:** Antworten im `localStorage` (`aw_cache_v1`, max. 8 Einträge, TTL 10 Min.); bei Fehlern werden die
+  **Modelle** (`MODEL_SETS`, `prefs.model`): Standard `models=geosphere_seamless,best_match` (GeoSphere C-LAEF 1 km 60 h → ECMWF IFS 9 km;
+  Best Match = DWD ICON füllt Lücken). Mehrere Modelle → Open-Meteo hängt `_<modell>` an jede Variable → `mergeModels()` (erstes Modell
+  hat Vorrang, je Wert). Fallback-Kette bei HTTP 400: gleiche Modelle ohne `HOURLY_EXTRA`, dann nur `best_match`. Best Match für Mitteleuropa
+  = ICON-D2/EU + globale Modelle (laut Open-Meteo-Doku), GeoSphere AROME 2,5 km wurde am 4.11.2026 eingestellt (→ C-LAEF).
+  **Messwert-Korrektur** (`prefs.obsCorr`, `recorrect(slot)`, `correctData`): `S.raw` = Modell, `S.data` = korrigiert. Quelle: GeoSphere-Nowcast
+  `dataset.api.hub.geosphere.at/v1/timeseries/forecast/nowcast-v1-15min-1km` (INCA, 15 Min., +3 h, nur Österreich-Raum, `refreshNowcast`, `NC`),
+  sonst Station aus `stationFor` (±150 m Höhe, ≤ 15 km, < 90 Min. alt). Abweichung jetzt → linear über 24 h ausgeblendet (`CORR_FADE_H`),
+  Nowcast-Stunden direkt übernommen, Tages-Max/Min neu, „Jetzt“-Werte gemessen; |Abweichung| > 6 °C → nicht anwenden (Höhe passt nicht).
+  Geprüft (Dez. 2026, 6 Tiroler TAWES-Stationen, 450 Vergleiche): C-LAEF roh 2,46 °C MAE → mit Korrektur 1,50 °C.
+  Open-Meteo ist in Cloud-Sessions oft per Tageslimit gesperrt (HTTP 429) → in Tests mocken (`mock.js` kann Mehrmodell-Antworten).
+- **Cache:** Antworten im `localStorage` (`aw_cache_v2`, max. 8 Einträge, TTL 10 Min., Schlüssel inkl. Modell); bei Fehlern werden die
   gespeicherten Daten mit Hinweis angezeigt.
 - **Zustand / localStorage:** `aw_locations`, `aw_selected`, `aw_temp`, `aw_tab`, `aw_theme`, `aw_skimode`, `aw_snowtype`, `aw_ridedur`, `aw_st_v1`, `aw_gsmeta_v1`, `aw_prefs`,
   `aw_bgimg` (eigenes Hintergrundfoto, JPEG-Data-URL, max. 1280 px), `aw_kp_v1` (Kp-Vorhersage), `aw_aq_v1` (Staub),
@@ -29,8 +38,8 @@ Der Nutzer ist kein Entwickler: auf Deutsch, einfach und Schritt für Schritt er
   Wetter immer an), Start-Tab, Wind-Einheit (`fW()`/`windVal()`/`windU()` – intern immer km/h), gefühlte Temp. in Listen (`prefs.feels`),
   Rad: Tempo (`bikeSpeed` = Fahrtwind), Kälteempfinden (`coldFeel` ±3 °C auf Ampel/Bekleidung), Windtoleranz (`windTol` × Grenzen),
   Wachsmarke (`waxBrand`: swix | toko | holmenkol | neutral), Swix-Linie (`swixLine()`), Toko-Linie (`tokoLine()`),
-  Messstationen an/aus + Umkreis (`stRadius`), „Mein Standort“ beim Öffnen aktualisieren (`geoAuto`).
-  Änderungen → `applyPrefs(k)`. Neue Windanzeigen immer über `fW()` schreiben, nie fest „km/h“.
+  Messstationen an/aus + Umkreis (`stRadius`), „Mein Standort“ beim Öffnen aktualisieren (`geoAuto`), Wettermodell (`model`),
+  Messwert-Abgleich (`obsCorr`). Änderungen → `applyPrefs(k)`. Neue Windanzeigen immer über `fW()` schreiben, nie fest „km/h“.
 - **Höhen:** `mainElev(loc)` (Wetter/Rad) = Höhenangabe des Favoriten, sonst Talhöhe; Ski-Tab: `talElev` / `bergElev`
   (über den API-Parameter `elevation`).
 - **Tab Himmel** (`renderSky`, `skyData`): Astronomie ohne Internet (`sunPos`, `moonPos`, `moonIllum`, `sunDay`, `moonDay`,

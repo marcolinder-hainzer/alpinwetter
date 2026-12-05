@@ -67,6 +67,19 @@ Im Ordner `alpinwetter` liegen diese 10 Dateien:
 
 ---
 
+## Neu in Version 9
+
+- **Genauere Vorhersage:** Standard ist jetzt das Modell von **GeoSphere Austria (C-LAEF, 1-km-Raster)** für die ersten
+  2,5 Tage, danach **ECMWF** (9 km) – vorher kamen die gröberen DWD-ICON-Modelle (2–7 km). Fehlende Werte ergänzt
+  automatisch DWD ICON (z. B. die Regenwahrscheinlichkeit aus Ensembles).
+- **Abgleich mit Messwerten:** Die „Jetzt“-Werte kommen aus dem GeoSphere-Nowcast (Messnetz + Radar, 1 km,
+  alle 15 Minuten); außerhalb Österreichs aus der nächsten passenden Messstation. Die Abweichung des Modells wird
+  für die nächsten 24 Stunden eingerechnet. Getestet an 6 Tiroler Stationen: mittlerer Temperaturfehler
+  2,5 °C → 1,5 °C (in den ersten Stunden unter 1 °C).
+- **10-Tage-Vorhersage** in der Tagesliste (ab Tag 8 als Trend etwas blasser).
+- **Einstellungen → Wetterdaten:** Wettermodell wählbar (GeoSphere + ECMWF, ECMWF, MeteoSwiss, DWD ICON) und
+  Abgleich mit Messwerten ein/aus.
+
 ## Neu in Version 8
 
 - **Neuer Bereich „Sonne“ (Sonne & Schatten)** mit Karte (Topo, Karte, Luftbild für Österreich):
