@@ -67,6 +67,18 @@ Im Ordner `alpinwetter` liegen diese 10 Dateien:
 
 ---
 
+## Neu in Version 10
+
+- **Passendere Wettersymbole:** Bisher wurde das Symbol aus der Bewölkung berechnet – dünne hohe Schleierwolken
+  ergaben dann „bedeckt“, obwohl die Sonne schien. Jetzt richtet sich das Symbol nach der **Sonnenscheindauer**
+  (geprüft an 40 Tiroler Stationen: 71 % statt 62 % richtig, deutlich weniger „bewölkt“ bei Sonne).
+- **„Jetzt“-Symbol nach gemessener Sonne** der nächsten passenden Station (GeoSphere-Sonnenscheindauer bzw.
+  Globalstrahlung der Lawinenwarndienste); Regen „jetzt“ aus dem Nowcast (Radar).
+- **Tagessymbole** nach Sonnenstunden und Regenmenge statt nach der „schlimmsten Stunde“ des Tages – eine
+  Niesel-Stunde in der Nacht macht keinen Regentag mehr. Regen erst ab 0,1 mm pro Stunde; Schauer mit Sonne = 🌦️.
+- **Sonnenstunden** in der 10-Tage-Liste (☀︎ 6,2 h) und als Kachel „Sonne heute“.
+- Tag/Nacht wird aus dem Sonnenstand berechnet (kein Mond-Symbol mehr mittags).
+
 ## Neu in Version 9
 
 - **Genauere Vorhersage:** Standard ist jetzt das Modell von **GeoSphere Austria (C-LAEF, 1-km-Raster)** für die ersten

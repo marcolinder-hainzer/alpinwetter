@@ -342,21 +342,22 @@ function tempColor(t) {
 }
 
 /* WMO-Wettercodes → Text & Icon (Tag / Nacht) */
+/* [Text Tag, Symbol Tag, Symbol Nacht, Text Nacht] */
 const WMO = {
-  0: ['Klar', '☀️', '🌙'], 1: ['Überwiegend klar', '🌤️', '🌙'], 2: ['Teilweise bewölkt', '⛅', '☁️'], 3: ['Bedeckt', '☁️'],
+  0: ['Sonnig', '☀️', '🌙', 'Klar'], 1: ['Überwiegend sonnig', '🌤️', '🌙', 'Überwiegend klar'], 2: ['Teilweise bewölkt', '⛅', '☁️'], 3: ['Bedeckt', '☁️'],
   45: ['Nebel', '🌫️'], 48: ['Reifnebel', '🌫️'],
-  51: ['Leichter Nieselregen', '🌦️', '🌧️'], 53: ['Nieselregen', '🌧️'], 55: ['Starker Nieselregen', '🌧️'],
+  51: ['Leichter Nieselregen', '🌧️'], 53: ['Nieselregen', '🌧️'], 55: ['Starker Nieselregen', '🌧️'],
   56: ['Gefrierender Niesel', '🌧️'], 57: ['Starker gefrierender Niesel', '🌧️'],
-  61: ['Leichter Regen', '🌦️', '🌧️'], 63: ['Regen', '🌧️'], 65: ['Starker Regen', '🌧️'],
+  61: ['Leichter Regen', '🌧️'], 63: ['Regen', '🌧️'], 65: ['Starker Regen', '🌧️'],
   66: ['Gefrierender Regen', '🌧️'], 67: ['Starker gefrierender Regen', '🌧️'],
   71: ['Leichter Schneefall', '🌨️'], 73: ['Schneefall', '🌨️'], 75: ['Starker Schneefall', '❄️'], 77: ['Schneegriesel', '🌨️'],
-  80: ['Leichte Regenschauer', '🌦️', '🌧️'], 81: ['Regenschauer', '🌧️'], 82: ['Heftige Regenschauer', '⛈️'],
+  80: ['Sonne und Schauer', '🌦️', '🌧️', 'Regenschauer'], 81: ['Regenschauer', '🌧️'], 82: ['Heftige Regenschauer', '🌧️'],
   85: ['Schneeschauer', '🌨️'], 86: ['Starke Schneeschauer', '❄️'],
   95: ['Gewitter', '⛈️'], 96: ['Gewitter mit Hagel', '⛈️'], 99: ['Schweres Gewitter mit Hagel', '⛈️']
 };
 function wmo(code, isDay = 1) {
   const w = WMO[code] || ['Keine Angabe', '🌡️'];
-  return { text: w[0], icon: (!isDay && w[2]) ? w[2] : w[1] };
+  return { text: (!isDay && w[3]) ? w[3] : w[0], icon: (!isDay && w[2]) ? w[2] : w[1] };
 }
 function uvInfo(uv) {
   if (!isNum(uv)) return { label: '–', cls: 'bg-zinc-200 text-zinc-900' };
@@ -370,8 +371,8 @@ function uvInfo(uv) {
 /* =====================================================================
    Konfiguration & Zustand
    ===================================================================== */
-const APP_BUILD = 9;                     // zusammen mit CACHE = 'alpinwetter-v9' in sw.js erhöhen
-const APP_VERSION = `${APP_BUILD} · 05.12.2026`;
+const APP_BUILD = 10;                    // zusammen mit CACHE = 'alpinwetter-v10' in sw.js erhöhen
+const APP_VERSION = `${APP_BUILD} · 08.12.2026`;
 const API = 'https://api.open-meteo.com/v1/forecast';
 const GEO_API = 'https://geocoding-api.open-meteo.com/v1/search';
 const TTL = 10 * 60 * 1000;            // Daten gelten 10 Min. als frisch
@@ -379,7 +380,8 @@ const CACHE_KEY = 'aw_cache_v2';        // v2: mehrere Modelle, 10 Tage
 const FC_DAYS = 10;                      // Vorhersage: heute + 9 Tage
 const CURRENT = ['temperature_2m', 'relative_humidity_2m', 'apparent_temperature', 'is_day', 'precipitation', 'weather_code', 'cloud_cover', 'wind_speed_10m', 'wind_direction_10m', 'wind_gusts_10m'];
 const HOURLY_CORE = ['temperature_2m', 'relative_humidity_2m', 'dew_point_2m', 'apparent_temperature', 'precipitation_probability', 'precipitation', 'rain', 'showers', 'snowfall', 'weather_code', 'cloud_cover', 'wind_speed_10m', 'wind_direction_10m', 'wind_gusts_10m', 'uv_index', 'is_day'];
-const HOURLY_EXTRA = ['snow_depth', 'cloud_cover_low', 'cloud_cover_mid', 'cloud_cover_high', 'visibility', 'freezing_level_height', 'wind_speed_700hPa', 'wind_direction_700hPa'];
+const HOURLY_EXTRA = ['sunshine_duration', 'snow_depth', 'cloud_cover_low', 'cloud_cover_mid', 'cloud_cover_high', 'visibility', 'freezing_level_height', 'wind_speed_700hPa', 'wind_direction_700hPa'];
+const DAILY_EXTRA = ['sunshine_duration', 'daylight_duration', 'precipitation_hours'];
 const DAILY = ['weather_code', 'temperature_2m_max', 'temperature_2m_min', 'apparent_temperature_max', 'apparent_temperature_min', 'precipitation_sum', 'precipitation_probability_max', 'snowfall_sum', 'sunrise', 'sunset', 'uv_index_max', 'wind_speed_10m_max', 'wind_gusts_10m_max'];
 
 const DEFAULT_LOCATIONS = [
@@ -513,7 +515,7 @@ function forecastUrl(loc, elev, lite, models) {
     timezone: 'auto', past_days: '2', forecast_days: String(FC_DAYS),
     current: CURRENT.join(','),
     hourly: (lite ? HOURLY_CORE : HOURLY_CORE.concat(HOURLY_EXTRA)).join(','),
-    daily: DAILY.join(','),
+    daily: (lite ? DAILY : DAILY.concat(DAILY_EXTRA)).join(','),
     wind_speed_unit: 'kmh'
   });
   if (isNum(elev)) p.set('elevation', String(Math.round(elev)));
@@ -782,14 +784,127 @@ function correctData(raw, obs) {
     }
   } else if (isNum(obs.Td)) c.relative_humidity_2m = rhFrom(obs.T, Math.min(obs.Td, obs.T));
   c.time = c.time || h.time[i0];
-  return { ...raw, hourly, daily: dl || raw.daily, current: c, corr: { src: obs.src, name: obs.name, bias: r1(bias), at: obs.at } };
+  return { ...raw, hourly, daily: dl || raw.daily, current: c, corr: { src: obs.src, name: obs.name, bias: r1(bias), at: obs.at, rr: nc ? obs.rr : null } };
 }
+/* --- Wettersymbole: Sonne statt nur Bewölkung -------------------------------------------------------------
+   Open-Meteo leitet weather_code aus der Gesamtbewölkung ab – dünne hohe Schleierwolken zählen dort voll, obwohl die
+   Sonne scheint. Geprüft am 8.12.2026 an 40 Tiroler Stationen (312 Tagesstunden, gemessene Sonnenscheindauer):
+   Symbol aus Bewölkung 62 % richtig (77 sonnige Stunden als „bewölkt“), aus vorhergesagter Sonnenscheindauer 71 %.
+   · Tagsüber: Symbol aus sunshine_duration (Anteil an der möglichen Sonne der Stunde)
+   · Niederschlag erst ab 0,1 mm/h; Schauer mit Sonne → 🌦️
+   · Tage: Sonnenstunden/Tageslänge + Niederschlagssumme/-stunden (statt „schlimmste Stunde des Tages“)
+   · Jetzt: gemessene Sonne der nächsten passenden Station (TAWES Sonnenscheindauer, LWD Globalstrahlung), Nowcast-Regen */
+const WET = c => isNum(c) && c >= 51;
+const skyCode = f => (f >= 0.75 ? 0 : f >= 0.45 ? 1 : f >= 0.2 ? 2 : 3);
+/** Anteil der Stunde um ms (±30 Min.), in der die Sonne über dem Horizont steht, und ihre größte Höhe */
+function sunUpFrac(ms, lat, lon) {
+  let n = 0, top = -90;
+  for (const m of [-22.5, -7.5, 7.5, 22.5]) { const a = sunPos(ms + m * 60000, lat, lon).alt; if (a > 0.5) n++; if (a > top) top = a; }
+  return { f: n / 4, top };
+}
+/** Gemessene Sonne an einer passenden Station (0…1) – nur tagsüber */
+function skyObs(slot, d) {
+  const loc = currentLoc(), L = state.st.list;
+  if (!prefs.obsCorr || !loc || !L || !d) return null;
+  const elev = isNum(d.elevation) ? d.elevation : mainElev(loc), now = Date.now();
+  const cands = L.filter(s => (isNum(s.so) || isNum(s.gs)) && s.time && now - s.time < 45 * 60000 && isNum(s.dist) && s.dist <= 20 && isNum(s.alt) && isNum(elev) && Math.abs(s.alt - elev) <= 400)
+    .sort((a, b) => (a.dist + Math.abs(a.alt - elev) / 100) - (b.dist + Math.abs(b.alt - elev) / 100));
+  for (const s of cands) {
+    const alt = sunPos(s.time, s.lat, s.lon).alt;
+    if (alt < 8) continue;
+    let f = null;
+    if (isNum(s.so)) f = clamp(s.so, 0, 1);
+    else if (isNum(s.gs)) {                            // Globalstrahlung ↔ klarer Himmel (Haurwitz)
+      const sh = Math.sin(alt * RAD), clear = 1098 * sh * Math.exp(-0.057 / sh);
+      f = clamp((s.gs / clear - 0.35) / 0.4, 0, 1);
+    }
+    if (isNum(f)) return { f, name: s.name, at: s.time };
+  }
+  return null;
+}
+function applySky(d, slot) {
+  const h = d.hourly;
+  if (!h || !Array.isArray(h.weather_code)) return d;
+  const lat = +d.latitude || +(currentLoc() || {}).lat, lon = +d.longitude || +(currentLoc() || {}).lon;
+  const off = d.utc_offset_seconds || 0, tMs = s => Date.parse(s + ':00Z') - off * 1000;
+  const wm = h.weather_code, sd = h.sunshine_duration, pr = h.precipitation;
+  const lo = h.cloud_cover_low, mi = h.cloud_cover_mid, hi = h.cloud_cover_high, cc = h.cloud_cover;
+  const UP = h.time.map(t => sunUpFrac(tMs(t), lat, lon)), up = UP.map(u => u.f);
+  /* Sonnenanteil für die Stunde ab i (Werte gelten für die vorangegangene Stunde). Bei sehr tiefer Sonne (< 8°)
+     zählt die WMO-Sonnenscheindauer auch bei klarem Himmel kaum → dann Wolkenschichten statt Sonnenschein */
+  const sunF = i => {
+    if (!sd || up[i] < 0.5 || UP[i].top < 8) return null;
+    const v = nums([sd[i], sd[i + 1]]);
+    return v.length ? clamp(v.reduce((a, b) => a + b, 0) / v.length / 3600 / up[i], 0, 1) : null;
+  };
+  const code = h.time.map((t, i) => {
+    let wc = wm[i];
+    if (!isNum(wc)) return wc;
+    const wet = (isNum(pr && pr[i]) && pr[i] >= 0.1) || wc >= 95;
+    const f = sunF(i);
+    if (WET(wc) && wet) {
+      const sunny = isNum(f) && f >= 0.35;
+      if (sunny && [51, 53, 61, 63].includes(wc)) return 80;                     // Schauer mit Sonne
+      if (!sunny && [80, 81, 82].includes(wc)) return wc === 80 ? 61 : wc === 81 ? 63 : 65;   // ohne Sonne: Regen
+      return wc;
+    }
+    if ((wc === 45 || wc === 48) && !(isNum(f) && f >= 0.3)) return wc;
+    if (isNum(f)) return skyCode(f);
+    if (isNum(lo) || isNum(mi)) {                     // Nacht: hohe (dünne) Wolken zählen weniger
+      const eff = Math.max(lo && isNum(lo[i]) ? lo[i] : 0, mi && isNum(mi[i]) ? mi[i] * 0.8 : 0, hi && isNum(hi[i]) ? hi[i] * 0.35 : 0);
+      return eff < 20 ? 0 : eff < 45 ? 1 : eff < 75 ? 2 : 3;
+    }
+    return WET(wc) ? (isNum(cc && cc[i]) && cc[i] < 85 ? 2 : 3) : wc;
+  });
+  /* Tagessymbol */
+  const dl = d.daily ? { ...d.daily } : null;
+  if (dl && Array.isArray(dl.time) && dl.weather_code) {
+    dl.weather_code_model = dl.weather_code;
+    dl.weather_code = dl.time.map((ds, j) => {
+      const wc = dl.weather_code_model[j];
+      const I = range(0, h.time.length).filter(i => h.time[i].startsWith(ds));
+      let sun = hv(dl, 'sunshine_duration', j), len = hv(dl, 'daylight_duration', j);
+      if (!isNum(sun) && sd) sun = sum(I.map(i => sd[i]));
+      if (!isNum(len)) len = sum(I.map(i => up[i])) * 3600;
+      const frac = isNum(sun) && len > 0 ? clamp(sun / len / 0.85, 0, 1) : null;   // auch klare Tage erreichen nur ~85 % (tiefe Sonne)
+      const ps = hv(dl, 'precipitation_sum', j), ph = hv(dl, 'precipitation_hours', j), sn = hv(dl, 'snowfall_sum', j);
+      const wet = isNum(ps) && ps >= 1 && (!isNum(ph) || ph >= 2);
+      if (isNum(wc) && wc >= 95 && isNum(ps) && ps >= 1) return wc;
+      if (wet) {
+        const snow = isNum(sn) && sn / 1.4 >= ps * 0.5;
+        if (isNum(frac) && frac >= 0.35) return snow ? 85 : 80;
+        return snow ? (ps >= 8 ? 75 : ps >= 3 ? 73 : 71) : (ps >= 10 ? 65 : ps >= 3 ? 63 : 61);
+      }
+      const fogH = I.filter(i => (code[i] === 45 || code[i] === 48) && up[i] >= 0.5).length;
+      if (fogH >= 4 && !(isNum(frac) && frac >= 0.3)) return 45;
+      if (isNum(frac)) return skyCode(frac);
+      return WET(wc) ? 3 : wc;
+    });
+  }
+  /* Jetzt */
+  const P = prep(d), i0 = P.nowIdx, c = { ...(d.current || {}) };
+  const ncWet = d.corr && d.corr.src === 'nowcast' && isNum(d.corr.rr) ? d.corr.rr >= 0.05 : null;
+  let cur = code[i0];
+  if (ncWet === true) cur = WET(c.weather_code) ? c.weather_code : (P.h.temperature_2m[i0] <= 0.5 ? 71 : 61);
+  else if (ncWet === false && WET(cur) && cur < 95) cur = isNum(sunF(i0)) ? skyCode(sunF(i0)) : 3;
+  const so = !WET(cur) ? skyObs(slot, d) : null;
+  if (so) cur = skyCode(so.f);
+  else if (WET(cur) && isNum(sunF(i0)) && sunF(i0) >= 0.35 && [61, 63, 51, 53].includes(cur)) cur = 80;
+  c.weather_code = cur;
+  c.is_day = sunPos(Date.now(), lat, lon).alt > -0.833 ? 1 : 0;      // Tag/Nacht selbst berechnen (Modellwert kann veraltet sein)
+  code[i0] = cur;                                                     // Stundenleiste „Jetzt“ = Symbol oben
+  /* Nächste Stunde: gemessene Sonne zur Hälfte einrechnen (hilft laut Prüfung nur ~1 h) */
+  if (so && i0 + 1 < code.length && !WET(code[i0 + 1])) { const f1 = sunF(i0 + 1); if (isNum(f1)) code[i0 + 1] = skyCode((so.f + f1) / 2); }
+  return { ...d, hourly: { ...h, weather_code: code, weather_code_model: wm }, daily: dl || d.daily, current: c, sky: so };
+}
+
 /** Korrigierte Daten für einen Bereich neu berechnen (nach Vorhersage, Nowcast oder Stationsdaten) */
 function recorrect(slot) {
   const S = state[slot];
   if (!S || !S.raw) return false;
   const obs = obsFor(slot);
   try { S.data = obs ? correctData(S.raw, obs) : S.raw; } catch (e) { console.error(e); S.data = S.raw; }
+  try { S.data = applySky(S.data, slot); } catch (e) { console.error(e); }
   return true;
 }
 
@@ -835,7 +950,7 @@ async function loadLwd(force) {
       src: 'lwd', id: String(f.id || p.name), name: p.name || 'Station', op: p.operator || 'Lawinenwarndienst',
       lat: g[1], lon: g[0], alt: n(g[2]), time: p.date ? Date.parse(p.date) : null,
       t: n(p.LT), rh: n(p.RH), td: n(p.TD), ws: n(p.WG), wg: n(p.WG_BOE), wd: n(p.WR),
-      hs: n(p.HS), hs24: n(p.HSD24), hs72: n(p.HSD72), oft: n(p.OFT), n24: n(p.N24), p: n(p.LD),
+      hs: n(p.HS), hs24: n(p.HSD24), hs72: n(p.HSD72), oft: n(p.OFT), n24: n(p.N24), p: n(p.LD), gs: n(p.GS_O),
       link: typeof p.operatorLink === 'string' && /^https:\/\//.test(p.operatorLink) ? p.operatorLink : null
     };
   }).filter(s => isNum(s.lat) && isNum(s.lon));
@@ -853,7 +968,7 @@ async function loadGsMeta() {
   return list;
 }
 async function loadGsCurrent(ids) {
-  const url = `${GS_API}?${new URLSearchParams({ parameters: 'TL,RF,TP,FF,FFX,DD,SCHNEE,RR,P', station_ids: ids.join(',') })}`;
+  const url = `${GS_API}?${new URLSearchParams({ parameters: 'TL,RF,TP,FF,FFX,DD,SCHNEE,RR,P,SO', station_ids: ids.join(',') })}`;
   const data = await fetchJSON(url, 15000);
   const ts = (data.timestamps || []).map(t => Date.parse(t));
   const out = new Map();
@@ -864,7 +979,8 @@ async function loadGsCurrent(ids) {
     while (k > 0 && !isNum(tl[k])) k--;          // letzter Zeitpunkt mit Temperatur
     const v = key => { const a = pr[key] && pr[key].data; return a && isNum(a[k]) ? a[k] : null; };
     const kmh = x => isNum(x) ? x * 3.6 : null;  // GeoSphere: m/s
-    out.set(String(f.properties.station), { time: ts[k] || null, t: v('TL'), rh: v('RF'), td: v('TP'), ws: kmh(v('FF')), wg: kmh(v('FFX')), wd: v('DD'), hs: v('SCHNEE'), rr: v('RR'), p: v('P') });
+    const soA = nums((pr.SO && pr.SO.data) || []);           // Sonnenscheindauer je 10 Min. (s) → Anteil der letzten ~30 Min.
+    out.set(String(f.properties.station), { time: ts[k] || null, t: v('TL'), rh: v('RF'), td: v('TP'), ws: kmh(v('FF')), wg: kmh(v('FFX')), wd: v('DD'), hs: v('SCHNEE'), rr: v('RR'), p: v('P'), so: soA.length ? soA.reduce((a, b) => a + b, 0) / soA.length / 600 : null });
   });
   return out;
 }
@@ -1182,7 +1298,11 @@ function renderWeather() {
     const p = hv(dl, 'precipitation_probability_max', i), sn = hv(dl, 'snowfall_sum', i);
     const left = isNum(tn) ? (tn - wMin) / span * 100 : 0;
     const width = isNum(tn) && isNum(tx) ? Math.max(6, (tx - tn) / span * 100) : 0;
-    const extra = isNum(sn) && sn >= 1 ? `<span class="text-sky-700 dark:text-sky-400">${fmt(sn)} cm</span>` : (isNum(p) && p >= 10 ? `<span class="text-blue-700 dark:text-sky-400">${fmt(p)} %</span>` : '');
+    const sunH = isNum(hv(dl, 'sunshine_duration', i)) ? hv(dl, 'sunshine_duration', i) / 3600 : null;
+    const extra = isNum(sn) && sn >= 1 ? `<span class="text-sky-700 dark:text-sky-400">${fmt(sn)} cm</span>`
+      : isNum(p) && p >= 40 ? `<span class="text-blue-700 dark:text-sky-400">${fmt(p)} %</span>`
+      : isNum(sunH) && sunH >= 0.5 ? `<span class="text-amber-600 dark:text-amber-400 whitespace-nowrap">☀︎ ${fmt(sunH, ' h', sunH < 10 ? 1 : 0)}</span>`
+      : isNum(p) && p >= 10 ? `<span class="text-blue-700 dark:text-sky-400">${fmt(p)} %</span>` : '';
     const trend = i - di >= 7;                       // Tag 8–10: Trend (unsicherer)
     return `<button data-info="day" data-d="${dl.time[i]}" class="w-full text-left flex items-center gap-2.5 px-4 py-3 ${trend ? 'opacity-70' : ''} ${PRESS}" aria-label="${dayLabel(dl.time[i], P.today, true)}: Stundenverlauf">
       <span class="w-[3.6rem] font-bold">${dayLabel(dl.time[i], P.today)}</span>
@@ -1245,7 +1365,9 @@ function renderWeather() {
       cell({ label: 'Luftfeuchte', value: fmt(c.relative_humidity_2m, ' %'), sub: `Taupunkt ${fmt(c.dew_point_2m, ' °C')}`, info: 'humidity' }),
       cell({ label: 'Niederschlag', value: fmt(precipToday, ' mm', 1), sub: 'Summe heute', info: 'precip' }),
       cell({ label: 'Sonne', value: sunrise ? sunrise.slice(11, 16) : '–', sub: `bis ${sunset ? sunset.slice(11, 16) : '–'} Uhr`, info: 'sun' }),
-      cell({ label: 'Bewölkung', value: fmt(c.cloud_cover, ' %'), sub: c.cloud_cover >= 85 ? 'stark bewölkt' : c.cloud_cover >= 40 ? 'wechselnd' : 'meist sonnig', info: 'clouds' })
+      isNum(hv(dl, 'sunshine_duration', di))
+        ? cell({ label: 'Sonne heute', value: fmt(hv(dl, 'sunshine_duration', di) / 3600, ' h', 1), sub: `${isNum(hv(dl, 'daylight_duration', di)) ? `von ${fmt(hv(dl, 'daylight_duration', di) / 3600, ' h', 1)} · ` : ''}Wolken jetzt ${fmt(c.cloud_cover, ' %')}`, info: 'clouds' })
+        : cell({ label: 'Bewölkung', value: fmt(c.cloud_cover, ' %'), sub: c.cloud_cover >= 85 ? 'stark bewölkt' : c.cloud_cover >= 40 ? 'wechselnd' : 'meist sonnig', info: 'clouds' })
     ])}`
   };
   return `${staleBanner(S)}${arrange('wetter', sec)}${footer(S)}`;
@@ -1941,7 +2063,8 @@ function sourceText(d) {
   const corr = !c ? (prefs.obsCorr ? 'Für diesen Ort gibt es gerade keine passende Messung zum Abgleich.' : 'Abgleich mit Messwerten ist in den Einstellungen ausgeschaltet.')
     : c.skipped ? `Messung (${esc(c.name)}) passt nicht zur Höhe dieses Ortes – Vorhersage unverändert.`
     : `<b>Jetzt-Werte gemessen</b>: ${c.src === 'nowcast' ? 'GeoSphere-Nowcast (Messnetz + Radar, 1 km)' : `Station ${esc(c.name)}`}${c.at ? `, ${clock(c.at)} Uhr` : ''}. Das Modell lag ${fmt(Math.abs(c.bias), ' °C', 1)} ${c.bias > 0 ? 'zu kalt' : c.bias < 0 ? 'zu warm' : 'genau richtig'} – die nächsten 24 h sind entsprechend angepasst.`;
-  return `<b>Vorhersage:</b> ${used[1]}. ${corr}`;
+  const sky = d.sky ? ` Das Wettersymbol „jetzt“ folgt der <b>gemessenen Sonne</b> (${esc(d.sky.name)}: ${fmt(d.sky.f * 100, ' %')}).` : '';
+  return `<b>Vorhersage:</b> ${used[1]}. ${corr}${sky} Symbole der Vorhersage richten sich nach der vorhergesagten Sonnenscheindauer – dünne Schleierwolken zählen so nicht als „bewölkt“.`;
 }
 const hourRange = (P, a, b) => range(Math.max(0, a), Math.min(P.n, b));
 const hh = t => t.slice(11, 13);
@@ -1971,7 +2094,9 @@ const INFO = {
         ['💦 Taupunkt', fmt(c.dew_point_2m, ' °C')],
         ['☔ Regenrisiko', fmt(hv(h, 'precipitation_probability', i0), ' %')],
         ['🌧️ Niederschlag (1 h)', fmt(c.precipitation, ' mm', 1)],
-        ['☁️ Bewölkung', fmt(c.cloud_cover, ' %')],
+        ['☁️ Bewölkung (Modell)', fmt(c.cloud_cover, ' %')],
+        d.sky ? ['☀️ Sonne gemessen', `${fmt(d.sky.f * 100, ' %')} · ${esc(d.sky.name)}`] : null,
+        isNum(hv(dl, 'sunshine_duration', di)) ? ['🌤️ Sonnenstunden heute', `${fmt(hv(dl, 'sunshine_duration', di) / 3600, ' h', 1)}${isNum(hv(dl, 'daylight_duration', di)) ? ` von ${fmt(hv(dl, 'daylight_duration', di) / 3600, ' h', 1)}` : ''}`] : null,
         ['🌬️ Wind', `${fW(c.wind_speed_10m)} aus ${dirName(c.wind_direction_10m)}`],
         ['💨 Böen', fW(c.wind_gusts_10m)],
         ['😎 UV-Index', fmt(hv(h, 'uv_index', i0), '', 1)],

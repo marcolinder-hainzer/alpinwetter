@@ -29,6 +29,13 @@ Der Nutzer ist kein Entwickler: auf Deutsch, einfach und Schritt für Schritt er
   Nowcast-Stunden direkt übernommen, Tages-Max/Min neu, „Jetzt“-Werte gemessen; |Abweichung| > 6 °C → nicht anwenden (Höhe passt nicht).
   Geprüft (Dez. 2026, 6 Tiroler TAWES-Stationen, 450 Vergleiche): C-LAEF roh 2,46 °C MAE → mit Korrektur 1,50 °C.
   Open-Meteo ist in Cloud-Sessions oft per Tageslimit gesperrt (HTTP 429) → in Tests mocken (`mock.js` kann Mehrmodell-Antworten).
+  **Wettersymbole** (`applySky`, nach `correctData` in `recorrect`): hourly `weather_code` wird ersetzt (Original in `weather_code_model`) –
+  tagsüber aus `sunshine_duration` (Anteil an möglicher Sonne, `skyCode`: ≥0,75 ☀️ / ≥0,45 🌤️ / ≥0,2 ⛅ / sonst ☁️), bei Sonne < 8° und nachts
+  aus Wolkenschichten (hoch ×0,35, mittel ×0,8); Niederschlagscodes erst ab 0,1 mm/h, Regen + Sonne ≥ 35 % → 80 🌦️, Schauer ohne Sonne → 61/63/65.
+  Tagescode aus `sunshine_duration`/`daylight_duration` (÷0,85) + `precipitation_sum`/`precipitation_hours` (nicht Open-Meteos „schlimmste Stunde“).
+  Jetzt: Nowcast-Regen, sonst gemessene Sonne (`skyObs`: TAWES `SO` → `s.so`, LWD `GS_O` → `s.gs` mit Haurwitz-Klarhimmel; ±400 m, ≤ 20 km,
+  Sonne ≥ 8°), `is_day` aus `sunPos`. Geprüft 8.12.2026 (40 Stationen, 312 Tagesstunden): aus Bewölkung 62 % richtig, aus Sonnenschein 71 %;
+  gemessene Sonne hilft nur ~1 h voraus (deshalb nächste Stunde 50/50).
 - **Cache:** Antworten im `localStorage` (`aw_cache_v2`, max. 8 Einträge, TTL 10 Min., Schlüssel inkl. Modell); bei Fehlern werden die
   gespeicherten Daten mit Hinweis angezeigt.
 - **Zustand / localStorage:** `aw_locations`, `aw_selected`, `aw_temp`, `aw_tab`, `aw_theme`, `aw_skimode`, `aw_snowtype`, `aw_ridedur`, `aw_st_v1`, `aw_gsmeta_v1`, `aw_prefs`,
