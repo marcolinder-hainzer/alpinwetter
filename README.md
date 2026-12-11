@@ -67,6 +67,15 @@ Im Ordner `alpinwetter` liegen diese 10 Dateien:
 
 ---
 
+## Neu in Version 11
+
+- **Regen oder Schnee – jetzt richtig beschriftet:** Die Niederschlagsart richtet sich nach der Temperatur in der Höhe
+  des Ortes (bis ca. 0 °C Schnee, ab ca. 3 °C Regen, dazwischen Schneeregen). Vorher konnte auf über 2000 m bei
+  Minusgraden „Starker Regen“ stehen (falsche Umrechnung Schnee-cm ↔ Wasser-mm, und das Modell rechnet den
+  Schnee-Anteil oft für tiefere Lagen).
+- Texte und Symbole passen dazu: „Schneerisiko“ statt „Regenrisiko“, ❄️ mit Neuschnee in cm statt 💧 mm,
+  „Niederschlag (als Wasser)“, 🌨️ Schneeregen; im Wetter-Kopf „Schnee“ bzw. „Regen“.
+
 ## Neu in Version 10
 
 - **Passendere Wettersymbole:** Bisher wurde das Symbol aus der Bewölkung berechnet – dünne hohe Schleierwolken

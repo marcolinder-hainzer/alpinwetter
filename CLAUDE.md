@@ -36,6 +36,10 @@ Der Nutzer ist kein Entwickler: auf Deutsch, einfach und Schritt für Schritt er
   Jetzt: Nowcast-Regen, sonst gemessene Sonne (`skyObs`: TAWES `SO` → `s.so`, LWD `GS_O` → `s.gs` mit Haurwitz-Klarhimmel; ±400 m, ≤ 20 km,
   Sonne ≥ 8°), `is_day` aus `sunPos`. Geprüft 8.12.2026 (40 Stationen, 312 Tagesstunden): aus Bewölkung 62 % richtig, aus Sonnenschein 71 %;
   gemessene Sonne hilft nur ~1 h voraus (deshalb nächste Stunde 50/50).
+  **Niederschlagsart** (`precipPhase`, `phaseAt`, `phaseOf`, `PHASE`, `amountTxt`): Temperatur am Ort entscheidet (≤ 0,5 °C Schnee, ≥ 3 °C Regen,
+  dazwischen Schnee-Anteil cm×1,43/mm → Schnee ≥ 0,6 / Schneeregen ≥ 0,25), Codes 71/73/75/85/86 bzw. 68/69 bzw. 61/63/65/80–82 (gefrierender
+  Regen 66/67 nur wenn Modell kaum Schnee hat). Alle Texte über `PHASE` (Schneerisiko/Regenrisiko, ❄️ cm statt 💧 mm). Anlass: Rofanspitze 2259 m,
+  −5 °C, 39 mm / 20,9 cm stand als „Starker Regen“ da.
 - **Cache:** Antworten im `localStorage` (`aw_cache_v2`, max. 8 Einträge, TTL 10 Min., Schlüssel inkl. Modell); bei Fehlern werden die
   gespeicherten Daten mit Hinweis angezeigt.
 - **Zustand / localStorage:** `aw_locations`, `aw_selected`, `aw_temp`, `aw_tab`, `aw_theme`, `aw_skimode`, `aw_snowtype`, `aw_ridedur`, `aw_st_v1`, `aw_gsmeta_v1`, `aw_prefs`,
